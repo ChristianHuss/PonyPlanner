@@ -2,7 +2,7 @@
 
 ## General considerations
 
-### User roles
+### User roles and properties
 
 There are different types of users interacting with the application:
 
@@ -19,19 +19,17 @@ There are different types of users interacting with the application:
     - can sign up for Sunday Pony riding as rider
 
 - care partner
-    - take care for a pony but do not actually ride a pony
+    - take care of a pony and have the same use cases as riders
     - can do services
     - can sign up for Sunday Pony riding as rider
+    - are formally not allowed to sit on a pony
 
 - trainer
     - provide riding lessons
 
-- oversight
-    - are allowed to oversight youth riders
-
 - parent
     - parent of youth (younger than 18 years) rider or care partner or trainer
-    - any youth needs to have at least on registered parent
+    - any youth needs to have at least one registered parent
     - any youth can have up to four registered parents
     - can sign up for Sunday Pony riding as casher
 
@@ -40,160 +38,76 @@ There are different types of users interacting with the application:
     - define current general instructions
     - define current pony specific instructions
 
+**Oversight property:** Oversight is not an independent user role. It is an additional property that can be combined with the parent, trainer, rider, or care partner role. This property refers to **supervision**: a user with this property may supervise youth riders; adult riders do not need supervision.
+
 ## use cases
 
-### admin use cases
+### Admin use cases
 
-**UC 1.1 Create new user**
+| ID | Name | Description |
+| --- | --- | --- |
+| UC 1.1 | Create new user | As an admin I want to use the apps user management to create a new user.<br>A user has a user name (most likely his/her forename) that needs to be unique in the system.<br>An adult user must have a valid email adress, youth users may have an email address.<br>Youth users must be linked to a parent user. |
+| UC 1.2 | Delete user | As an admin I want to use the app's user management to delete an existing user.<br>When deleting a parent user, the system shall check whether the children linked to the parent user still have a reference to another parent user. If not, the system shall warn me and, after confirmation, delete the linked child accounts and their data only if the child is not yet 18 years old. |
+| UC 1.3 | Modify user | As an admin I want to use the app's user management to modify the account of a user.<br>This includes the following settings:<br>- whether the user is youth or adult<br>- whether the user is a parent<br>- if the user is a parent, which children are linked to the user<br>- whether the user is a rider<br>- whether the user is a care partner<br>- if the user is a rider or a care partner, which pony is assigned to the user<br>- whether the user is a trainer<br>- if the user has the parent, trainer, rider, or care partner role, whether the user also has the oversight property<br>- whether the user is a horse expert<br><br>All modifications shall comply with the youth and parent constraints defined under "User roles and properties". |
+| UC 1.4 | Create pony | As an admin I want to use the apps pony management to add a new pony.<br>A pony has a unique name in the system. |
+| UC 1.5 | Delete pony | As an admin I want to use the app's pony management to delete a pony from the system.<br>Before deleting a pony, the system shall list all assignments and pony-specific instructions linked to it and require confirmation. |
+| UC 1.6 | Modify pony | As an admin I want to use the apps pony management to modify the attributes of a pony.<br>This includes<br>- if the pony is still in service (is used for the training)<br>- on which days of the week the pony is in service for training<br>- if the pony can be used in two groups on the same day (setting for each day, individually) |
+| UC 1.7 | Define week plan | As an admin I want to use the app's week planner to define the default assignments for the week.<br>The week planner is a timetable from Monday to Sunday.<br>The timetable has a line item for each pony scheduled for that day. These fields allow the allocation of a rider or care partner. If UC 1.6 permits two groups for that pony on that day, the line item provides separate assignments for both groups. Assignments shall only be made on days when the pony is in service and shall respect the group settings defined in UC 1.6.<br>The timetable has a line item for each service: "Frühdienst", "Mittagsdienst", "Spätdienst". These fields allow the allocation of a rider or care partner.<br>The timetable has a separate line item for lessons. It supports one or two groups and allows the assignment of a trainer and the riders for each group, together with the start and end time of each group.<br>The timetable has a separate line item for oversight. It allows the assignment of a user with the oversight property and the start and end time of the oversight. |
+| UC 1.8 | Initiate holiday plans | As an admin I want to use the app's holiday planner to initiate the creation of a holiday plan.<br>A holiday plan has a start date and an end date.<br>A holiday plan is based on the default week plan.<br>All default assignments are removed, and all resulting time slots are set to "vacant".<br>The holiday plan overrides the normal week plan for its period of validity. |
+| UC 1.9 | Sign up child as substitute | As an admin I want to use the app's week planner to sign up a child for an assignment marked as "vacant".<br>The week plan shall then clearly mark the assignment as substituted. |
+| UC 1.10 | Cancel child substitute sign-up | As an admin I want to use the app's week planner to select a child's substitute assignment and cancel the sign-up.<br>The week plan shall then mark the time slot as "vacant" again. |
 
-As an admin I want to use the apps user management to create a new user.
-A user has a user name (most likely his/her forename) that needs to be unique in the system.
-An adult user must have a valid email adress, youth users may have an email address.
-Youth users must be linked to a parent user.
+### Registered user use cases
 
-**UC 1.2 Delete user**
+| ID | Name | Description |
+| --- | --- | --- |
+| UC 2.1 | View week plan | As a registered user I want to view the week plan for a selected week. By default, the week plan shall show the current week.<br>The week plan for a specific week is based on the default week plan and can be overridden individually for each week.<br>If a holiday plan is valid for the selected period, it overrides the normal week plan for its entire period of validity.<br>The plan shall clearly mark vacant assignments. |
+| UC 2.2 | View service plan | As a registered user I want to view the defined service plans for "Frühdienst", "Mittagsdienst", "Spätdienst". |
+| UC 2.3 | View current service instructions | As a registered user I want to view the current service instructions. This includes the general service instructions and the pony specific service instructions for each pony. |
+| UC 2.4 | View Sunday Pony-Riding plan | As a registered user I want to view the Sunday Pony-Riding plan.<br>The plan shall be shown as a table grouped by month. For each Sunday, the table shall contain one line item. The table shall have the following columns: Date, Rider 1, Rider 2, Casher, Remarks.<br>The plan shall show the next 3 months.<br>The plan shall clearly mark vacant assignments. |
 
-As an admin I want to use the apps user management to delete an existing user.
-Deleting a user removes all data stored in the system that is linked to this user from the system. Where references are necessary, the system shall replace the reference with a reference to "unkown user".
-When deleting a parent user, the system shall check, if the childs linked to the parent user still have a reference to another parent user. If not, the system shall warn me and after confirmation delete the linked child users as well.
+### Rider use cases
 
-**UC 1.3 Modify user**
+| ID | Name | Description |
+| --- | --- | --- |
+| UC 3.1 | Request substitute | As a rider I want to use the app's week planner to select one of my planned assignments and mark it as "vacant".<br>The week plan shall clearly mark the assignment as vacant for all users so that everyone is aware that a substitute is being sought for this day and this pony. |
+| UC 3.2 | Sign up as substitute | As a rider I want to use the app's week planner to select an assignment marked as "vacant" and sign up for it. The week plan shall then clearly mark the assignment as substituted. The originally assigned rider shall receive a notification that the substitute request has been successful. |
+| UC 3.3 | Cancel substitution | As a rider signed up for a specific substitute assignment, I want to select the substitute assignment in the week plan and cancel my sign-up. The originally assigned rider shall receive a notification that the time slot is vacant again. |
+| UC 3.4 | Sign up for service | As a rider I want to use the apps week plan for a selected week and sign up for one of the serivces "Frühdienst", "Spätdienst", "Mittagsdienst" |
+| UC 3.5 | Sign up for Sunday Pony riding | As a rider I want to use the apps Sunday Pony riding view to sign-up for a specific date as rider 1 or rider 2. |
 
-As an admin I want o use the apps user management to modify the account of a user.
-This includes the following settings:
-- if the user is youth or adult
-- if the user is a parent
-- in case the user is a parent, which childs are linked to the user
-- if the user is a rider
-- if the user is a care partner
-- in case the user is a rider or a care partner, which pony is assigned to the user
-- if the user is a trainer
-- if the user is approved to oversight riders
-- if the user is a horse expert
+### Care partner use cases
 
-**UC 1.4 Create pony**
+*Care partners have the same use cases as riders. Formally, however, they are not allowed to sit on a pony.*
 
-As an admin I want to use the apps pony management to add a new pony.
-A pony has a unique name in the system.
+### Trainer use cases
 
-**UC 1.5 Delete pony**
+| ID | Name | Description |
+| --- | --- | --- |
+| UC 4.1 | Announce training | As a trainer I want to use the app's week planner for a selected week and sign up for training days.<br>When defining the training, I want to define whether I do one or two groups, which rider is in which group, and the time frame of each group.<br>Training shall only be planned on days when the assigned ponies are in service and shall respect the group settings defined in UC 1.6. |
+| UC 4.2 | View training dates report | As a trainer I want to use the apps training dates report to generate an overview for a selected month, when my planned training timeslots are. The system shall allow to store the report as a pdf file. |
+| UC 4.3 | Cancel training | As a trainer I want to use the apps week planer for a selected week, select a planned training and cancel the training. |
 
-As an admin I want to use the apps pony management to delete a pony from the system.
+### Oversight use cases
 
-**UC 1.6 Modify pony**
+| ID | Name | Description |
+| --- | --- | --- |
+| UC 5.1 | Sign up for oversight | As a user with the oversight property I want to use the app's week planner for a selected week and sign up for an oversight. When signing up, I want to define the start and end time of the oversight. |
+| UC 5.2 | Cancel oversight | As a user with the oversight property I want to use the app's week planner for a selected week, select my oversight sign-up, and cancel it. |
 
-As an admin I want to use the apps pony management to modify the attributes of a pony.
-This includes
-- if the pony is still in service (is used for the training)
-- on which days of the week the pony is in service for training
-- if the pony can be used in two groups on the same day (setting for each day, individually)
+### Parent use cases
 
-**UC 1.7 Define week plan**
+| ID | Name | Description |
+| --- | --- | --- |
+| UC 6.1 | Sign up for casher | As a parent I want to use the app's Sunday Pony Riding view to sign up for a specific date as the casher. |
+| UC 6.2 | Cancel casher sign up | As a parent who is signed up as the casher for a specific date, I want to select my casher sign-up in the Sunday Pony-Riding plan and cancel it. |
+| UC 6.3 | Sign up child as substitute | As a parent I want to use the app's week planner to sign up my linked child for an assignment marked as "vacant".<br>The week plan shall then clearly mark the assignment as substituted. |
+| UC 6.4 | Cancel child substitute sign-up | As a parent whose linked child is signed up for a substitute assignment, I want to select the child's substitute assignment in the week plan and cancel the sign-up.<br>The week plan shall then mark the time slot as "vacant" again. |
 
-As an admin I want to use the apps week planner to define the default assignments for the week.
-The week planner is a timetable from Monday to Friday.
-The timetable has a line-item for each pony, planned for the day. These fields allow to allocate a rider or care partner.
-The timetable has a line-item for each service: "Frühdienst", "Mittagsdienst", "Spätdienst". These fields allow to allocate a rider or care partner.
-The timetable has a line-item for lesson / oversight, which provides an assigement to an trainer or oversight user and a field to enter start and endtime of the lesson / oversight.
+### Horse expert use cases
 
-**UC 1.8 Initiate holiday plans**
-
-As an admin I want to use the apps holiday planner to initiate the creation of a holiday plan.
-A holiday plan has a start date and an end date.
-A holiday plan is based on the default week plan.
-All default assignements are removed and set to "substitude required".
-The holiday plan overrides the normal weak plan for the defined time frame.
-
-## any user use cases
-
-**UC 2.1 View week plan**
-
-As a registered user I want to view the week plan for a selected week. By default the week plan shall show up for the current week.
-The plan shall clearly mark empty assignments.
-
-**UC 2.2 View service plan**
-
-As a registerd user I want to view the defined service plans for "Frühdienst", "Mittagsdienst", "Spätdienst"
-
-**UC 2.3 View current service instructions**
-
-As a registered user I want to view the current service instructions. This includes the general service instructions and the pony specific service instructions for each pony.
-
-**UC 2.2 View Sunday Pony-Riding plan**
-
-As a registered user I want to view the Sunday Pony-Riding plan.
-The plan shall show as a table, grouped in months. For each Sunday, the table shall contain a line-item. The table shall have the following columns: Date, Rider 1, Rider 2, Casher, Remarks.
-The plan shall show the next 3 months.
-The plan shall clearly mark empty assignments.
-
-## rider user cases
-
-**UC 3.1 Request subsitute**
-
-As a rider I want to use the apps week planner, select one of my planned assignemnts and mark the assigment as "substitude requested".
-The week plan display shall mark the assigment then for all users clearly, so that everyone is aware, that a substite is being searched for this day and this pony.
-
-**UC 3.2 Sign up as substitue**
-
-As a rider I want to use the apps week planner, select an assignment which is marked as "substitude requested" and sign up for the assignment. The week plan shall then clearly mark the assignment as substituted. The originally assigned rider shall get a notification, that has substitude request has been successful.
-
-**UC 3.3 Cancel substitution**
-
-As a rider signed up for a specific substitute assignemnt, I want to select the substitue assignment in the week plan an cancel my sign-up. The originally assigned rider shall get a notification, that the timeslot is vacant again.
-
-
-**UC 3.4 Sign up for service**
-
-As a rider I want to use the apps week plan for a selected week and sign up for one of the serivces "Frühdienst", "Spätdienst", "Mittagsdienst"
-
-**UC 3.5 Sign up for Sunday Pony riding**
-
-As a rider I want to use the apps Sunday Pony riding view to sign-up for a specific date as rider 1 or rider 2.
-
-## care partner user cases
-
-* use cases for care partners are identical to riders use cases*
-
-### trainer user cases
-
-**UC 4.1 Announce training**
-
-As a trainer I want to use the apps week planner for a selected week and sign up for training days.
-When defining the training, I want to define, if I do one or two groups, which rider is in which group and the timeframes of each group.
-
-**UC 4.2 View training dates report**
-
-As a trainer I want to use the apps training dates report to generate an overview for a selected month, when my planned training timeslots are. The system shall allow to store the report as a pdf file.
-
-**UC 4.3 Cancel training**
-
-As a trainer I want to use the apps week planer for a selected week, select a planned training and cancel the training.
-
-### OVersight use cases
-
-**UC 5.1 Sign up for oversight**
-
-As an oversight I want to use the apps week planner for a selected week sign up for an oversight. When signing up, I want to define start- and endtime for the oversight.
-
-**UC 5.2 Cancel oversight**
-
-As an oversight I want to use the apps week planner for a selected week, select my sign up for an oversight and cancel the sign-up.
-
-### parent use cases
-
-*Covered by the any user use cases. No dedicated use cases so far.*
-
-### horse expert use cases
-
-**UC 7.1 Define service plan**
-
-As a horse expert I want to use the apps service plan view to edit the checklist for the services "Frühdienst", "Mittagsdienst", "Spätdienst".
-
-**UC 7.2 Define current general instructions**
-
-As a horst expert I want to use the apps service instruction view to edit the general service instructions.
-
-**UC 7.3 Define current pony specific instructions**
-
-As a horse expert I want to use the apps service instruction view to edit the pony specific service instructions.
-
+| ID | Name | Description |
+| --- | --- | --- |
+| UC 7.1 | Define service plan | As a horse expert I want to use the apps service plan view to edit the checklist for the services "Frühdienst", "Mittagsdienst", "Spätdienst". |
+| UC 7.2 | Define current general instructions | As a horst expert I want to use the apps service instruction view to edit the general service instructions. |
+| UC 7.3 | Define current pony specific instructions | As a horse expert I want to use the apps service instruction view to edit the pony specific service instructions. |
