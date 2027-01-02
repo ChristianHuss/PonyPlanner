@@ -15,7 +15,7 @@ This document derives system requirements from the stakeholder use cases and con
 | ID | Name | Description | Source |
 | --- | --- | --- | --- |
 | SR-G-01 | Purpose and context | The system shall support the day-to-day operations of the pony riding stable of the TSVS Kiel sports club, with a focus on weekly lessons, rider-to-pony assignments, and pony care. | SI |
-| SR-G-02 | Platform | The system shall be provided as a responsive web application for desktop and mobile devices through a web browser. A native mobile application is not included in the current scope. | SI |
+| SR-G-02 | Platform | The system shall be provided as a server-side NestJS monolith with a responsive, server-rendered web application/PWA for desktop and mobile browsers, using PostgreSQL. Native mobile applications are not included in the lean MVP, and all planning writes shall require an online connection. | SI, consolidated decision |
 
 ### User roles and properties
 
@@ -101,7 +101,7 @@ This document derives system requirements from the stakeholder use cases and con
 | --- | --- | --- | --- |
 | SR-4.1 | Announce training | The system shall allow a trainer to sign up for training days in a selected week and define one or two groups, the riders in each group, and the time frame of each group. Lesson times shall comply with SR-1.7.2. | UC 4.1, UC 1.7, consolidated decision |
 | SR-4.1.1 | Training availability | Training shall only be planned on days when the assigned ponies are in service and shall respect the group settings defined in UC 1.6. | UC 4.1, UC 1.6 |
-| SR-4.2 | View training dates report | The system shall allow a trainer to generate an overview of their planned training time slots for a selected month and store the report as a PDF file. | UC 4.2 |
+| SR-4.2 | View training dates report | The system shall allow a trainer to generate an overview of their planned training time slots for a selected month and provide an authorized, print-optimized browser view. Separate PDF generation and PDF file storage are not required in the lean MVP. | UC 4.2, consolidated decision |
 | SR-4.3 | Cancel training | The system shall allow a trainer to select a planned training in a selected week and cancel it. | UC 4.3 |
 
 ## Oversight system requirements

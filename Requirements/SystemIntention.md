@@ -10,7 +10,7 @@ The main focus is on organizing weekly riding lessons, rider-to-pony assignments
 
 PonyPlanner is intended for registered members and helpers of the TSVS Kiel pony riding stable, including administrators, riders, care partners, parents of participants under 18, trainers, supervisors, and horse experts.
 
-The proposed platform is a responsive web application for use on desktop and mobile devices through a web browser. A native mobile application is also included in the current proposal.
+The platform is a server-side NestJS monolith with a responsive, server-rendered web application/PWA for desktop and mobile browsers, using PostgreSQL. Native mobile applications are not included in the lean MVP, and all planning writes require an online connection.
 
 ## Weekly planning and substitute arrangements
 
