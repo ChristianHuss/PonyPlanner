@@ -1,0 +1,35 @@
+# Local Vagrant prototype only.
+# HTTP is available on port 80. HTTPS uses Caddy's internal CA on localhost:443;
+# browsers will require an explicit certificate exception or the local root CA.
+# For production, replace this file with the public DNS site address and Caddy's
+# automatic public TLS instead of auto_https off and tls internal.
+
+{
+    auto_https off
+    admin off
+}
+
+(common) {
+    encode zstd gzip
+
+    reverse_proxy app:3000 {
+        health_uri /health
+        health_interval 10s
+        health_timeout 3s
+    }
+
+    header {
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "no-referrer"
+        X-Frame-Options "DENY"
+    }
+}
+
+:80 {
+    import common
+}
+
+localhost:443 {
+    tls internal
+    import common
+}

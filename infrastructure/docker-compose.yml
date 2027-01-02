@@ -1,0 +1,132 @@
+# PonyPlanner local/VPS deployment.
+#
+# Default profile: start PostgreSQL only. This works before application code exists.
+# Full stack: docker compose --profile application up -d --build
+#
+# The application profile requires:
+# - package.json and infrastructure/Dockerfile in the project root
+# - a web process listening on 0.0.0.0:3000 with GET /health
+# - an npm script named "worker" for the cron/outbox process
+#
+# Vagrant generates /srv/ponyplanner/secrets/deploy.env with random local secrets.
+# Set PONYPLANNER_ENV_FILE to use a different env file outside the Vagrant VM.
+# The Vagrant deploy command enables the application profile automatically when
+# package.json and infrastructure/Dockerfile are present. No secret is stored here.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file:
+      - ${PONYPLANNER_ENV_FILE:-/srv/ponyplanner/secrets/deploy.env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: "1G"
+
+  app:
+    profiles: ["application"]
+    build:
+      context: ..
+      dockerfile: infrastructure/Dockerfile
+    restart: unless-stopped
+    env_file:
+      - ${PONYPLANNER_ENV_FILE:-/srv/ponyplanner/secrets/deploy.env}
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      TZ: Europe/Berlin
+    expose:
+      - "3000"
+    networks:
+      - frontend
+      - backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - >-
+          fetch('http://127.0.0.1:3000/health')
+          .then(r => process.exit(r.ok ? 0 : 1))
+          .catch(() => process.exit(1))
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
+    stop_grace_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: "1G"
+
+  worker:
+    profiles: ["application"]
+    build:
+      context: ..
+      dockerfile: infrastructure/Dockerfile
+    command: ["npm", "run", "worker"]
+    restart: unless-stopped
+    env_file:
+      - ${PONYPLANNER_ENV_FILE:-/srv/ponyplanner/secrets/deploy.env}
+    environment:
+      NODE_ENV: production
+      TZ: Europe/Berlin
+    networks:
+      - backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    stop_grace_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: "512M"
+
+  caddy:
+    profiles: ["application"]
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - frontend
+    depends_on:
+      app:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+    deploy:
+      resources:
+        limits:
+          memory: "256M"
+
+networks:
+  frontend:
+    driver: bridge
+  backend:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:
